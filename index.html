@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第 12 章 · 武装飞船 · 逐步讲解与练习</title>
+<style>
+  :root{
+    --ink:#141518;
+    --ink2:#4b5158;
+    --ink3:#8d949d;
+    --line:#e2e5e9;
+    --bg:#f4f5f7;
+    --paper:#fff;
+    --accent:#d2461f;
+    --accent-soft:#fdf0ea;
+    --ok:#14713c;
+    --bad:#c0392b;
+    --code:#f6f7f9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-size:15px;
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.75;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  input{font:inherit;color:inherit;}
+  code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;}
+
+  /* 顶栏 */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .brand span{color:var(--accent);}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--ink3);letter-spacing:.4px;}
+  .top-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:13px;color:var(--ink2);white-space:nowrap;
+  }
+  .pill:hover{border-color:#ccd1d7;color:var(--ink);}
+  .pill b{color:var(--accent);font-weight:600;}
+  .prog{font-size:12px;color:var(--ink3);white-space:nowrap;}
+
+  /* 布局 */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;}
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr;} }
+
+  .side{padding-top:18px;font-size:13px;}
+  .side-lbl{font-size:11px;color:var(--ink3);letter-spacing:.6px;padding:2px 8px 6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:9px 10px;border-radius:9px;text-align:left;color:var(--ink2);line-height:1.4;
+  }
+  .nav-btn:hover{background:#eceff2;color:var(--ink);}
+  .nav-btn.on{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--ink);font-weight:600;}
+  .nav-btn .idx{min-width:19px;height:18px;flex:none;display:grid;place-items:center;padding:0 5px;border-radius:9px;background:#e8ebee;color:var(--ink3);font-size:10.5px;letter-spacing:.2px;}
+  .nav-btn.on .idx{background:var(--accent);color:#fff;}
+  .nav-btn .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#ccd2d8;}
+  .nav-btn .dot.g{background:var(--ok);}
+  .nav-btn .dot.y{background:#d99104;}
+  .nav-group{margin-bottom:14px;}
+  @media (max-width:900px){
+    .side{display:none;}
+    .side.open{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;}
+  }
+
+  .main{padding-top:18px;min-width:0;}
+  .paper{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 26px rgba(20,25,35,.05);
+    padding:26px 30px 34px;
+  }
+  @media (max-width:900px){ .paper{padding:18px 16px 24px;} }
+
+  /* 正文 */
+  .kicker{font-size:11.5px;letter-spacing:1.2px;color:var(--accent);font-weight:600;margin-bottom:4px;}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.3px;}
+  .sub{font-size:12.5px;color:var(--ink3);margin:0 0 20px;}
+
+  h2{font-size:15.5px;margin:26px 0 8px;display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:3px;height:14px;background:var(--accent);border-radius:2px;}
+  h3{font-size:14px;margin:16px 0 4px;color:var(--ink);}
+  p{margin:6px 0;}
+  ul{margin:6px 0 6px 1.1em;padding:0;}
+  li{margin:3px 0;}
+  .note{color:var(--ink2);font-size:14px;}
+  .tip{
+    background:var(--accent-soft);border-left:2px solid #e8a78f;
+    padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#7a4630;margin:10px 0;
+  }
+  pre{
+    background:var(--code);border:1px solid #e7eaee;border-radius:9px;
+    padding:12px 14px;margin:8px 0;overflow-x:auto;font-size:13px;line-height:1.6;
+  }
+  pre b{color:var(--accent);font-weight:500;}
+  code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:.92em;}
+  .out{color:var(--ink3);}
+
+  /* 例题 */
+  .ex{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;}
+  .ex-h{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;margin-bottom:2px;}
+  .ex-q{font-size:14px;margin:2px 0 8px;}
+  .ex-a{font-size:13.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;}
+  .ex-a b{color:var(--ink);}
+
+  /* 练习 */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;color:var(--ink2);
+  }
+  .btn:hover{border-color:#ccd1d7;color:var(--ink);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .btn.primary:hover{opacity:.9;color:#fff;}
+  .btn.ghost{border-color:transparent;background:#f3f5f7;}
+  .spacer{flex:1;}
+
+  .score{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13.5px;align-items:center;gap:12px;flex-wrap:wrap;}
+  .score.show{display:flex;}
+  .score.good{background:#eef7f1;border:1px solid #cfe7d8;color:var(--ok);}
+  .score.mid{background:#fdf6e8;border:1px solid #f0dfb8;color:#8a5a00;}
+  .score.bad{background:#fdeeec;border:1px solid #f2cfc9;color:var(--bad);}
+  .score .big{font-size:19px;font-weight:700;}
+  .score .s2{color:var(--ink2);}
+
+  .qlist{counter-reset:q;margin-top:8px;}
+  .q{
+    counter-increment:q;position:relative;
+    padding:14px 2px 12px 2.2em;text-indent:-2.2em;
+    border-bottom:1px dashed #eceff2;font-size:14.5px;
+  }
+  .q:last-child{border-bottom:none;}
+  .q .no{font-weight:600;color:var(--ink);}
+  .q .no::after{content:".";color:var(--ink3);}
+  .q .tag{
+    text-indent:0;display:inline-block;font-size:10.5px;color:#9a7b52;
+    background:#faf4e9;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;
+    font-family:-apple-system,"PingFang SC",sans-serif;
+  }
+  .q .stem{text-indent:0;display:inline;}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;text-indent:0;}
+  .opts.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  @media (max-width:700px){ .opts.two{grid-template-columns:1fr;} }
+  .opt{
+    display:flex;gap:9px;align-items:flex-start;
+    padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;text-align:left;font-size:14px;line-height:1.6;color:var(--ink2);
+  }
+  .opt:hover{border-color:#ccd1d7;color:var(--ink);background:#fcfdfd;}
+  .opt .k{
+    width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #cfd5db;
+    display:grid;place-items:center;font-size:11px;color:var(--ink3);margin-top:2px;
+  }
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+  .opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opt.ok{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+  .opt.ok .k{background:#1b7a41;border-color:#1b7a41;color:#fff;}
+  .opt.bad{border-color:#efcbc4;background:#fdf0ee;color:#9c2f20;}
+  .opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+  .blank{
+    display:inline-block;border:none;border-bottom:1.4px solid #6a727c;
+    background:transparent;text-align:center;padding:0 .12em;margin:0 .1em;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.95em;
+    line-height:1.7;border-radius:0;outline:none;color:var(--ink);
+  }
+  .blank:focus{border-bottom-color:var(--accent);background:#fdfbfa;}
+  .blank.ok{border-bottom-color:var(--ok);color:var(--ok);}
+  .blank.bad{border-bottom-color:var(--bad);color:var(--bad);}
+
+  .expl{
+    text-indent:0;display:none;margin:8px 0 0;
+    font-size:13px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:9px 12px;
+  }
+  .expl.show{display:block;}
+  .expl b{color:var(--accent);}
+  .verdict{font-size:12px;margin-left:6px;}
+  .verdict.ok{color:var(--ok);}
+  .verdict.bad{color:var(--bad);}
+
+  /* 编程题 */
+  .task{background:#fbfbfc;border:1px dashed #dcdfe4;border-radius:10px;padding:10px 12px;margin:8px 0 0;text-indent:0;}
+  .task .ask{font-size:13.5px;}
+  .task .ref{display:none;margin-top:8px;}
+  .task .ref.show{display:block;}
+  .selfcheck{display:flex;gap:8px;margin-top:8px;text-indent:0;}
+  .selfcheck button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink2);}
+  .selfcheck button.on{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+
+  .empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.9;}
+  .empty h3{color:var(--ink);font-size:16px;margin:0 0 6px;}
+
+  .wb{padding:12px 0;border-bottom:1px dashed #eceff2;font-size:14px;}
+  .wb .meta{font-size:11.5px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  .wb .meta .n{color:var(--bad);}
+  .wb .acts{display:flex;gap:8px;margin-top:6px;}
+  .mini{border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;color:var(--ink2);}
+  .mini:hover{border-color:#ccd1d7;color:var(--ink);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+    background:#1b1d21;color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:900px){
+    .top-in{flex-wrap:wrap;gap:8px;padding:8px 12px;}
+    .brand small{display:none;}
+    .top-right{order:2;margin-left:auto;}
+    .paper{padding:16px 14px 22px;}
+    h1{font-size:19px;}
+    .q{font-size:13.8px;}
+    .mbar{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    }
+    .mbar .btn{flex:1;justify-content:center;padding:11px 12px;}
+    body{padding-bottom:64px;}
+    .toast{bottom:78px;}
+  }
+  .mbar{display:none;}
+
+  .foot{max-width:1120px;margin:0 auto;padding:0 16px 28px;font-size:12px;color:var(--ink3);}
+  .foot a{color:var(--ink2);text-decoration:none;border-bottom:1px solid #d8dde2;}
+
+
+  .step-lbl{font-size:11px;letter-spacing:.8px;color:var(--ink3);margin:10px 0 3px;}
+  ol.steps{margin:4px 0 4px 1.3em;padding:0;font-size:13.5px;color:var(--ink2);}
+  ol.steps li{margin:4px 0;}
+  ol.steps b{color:var(--ink);}
+  pre.outpre{background:#fbfbf7;border-color:#e6e8d9;color:#3f4a2c;}
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .pages .pg{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc;}
+  .pages img{width:100%;height:170px;object-fit:cover;object-position:center;display:block;}
+  .pg-note{grid-column:1/-1;font-size:12px;color:var(--ink3);}
+  .chap-desc{font-size:13px;color:var(--ink2);background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;}
+
+  @media print{
+    @page{size:A4;margin:14mm;}
+    body{background:#fff;}
+    .top,.side,.bar,.score,.mbar,.toast,.expl,.verdict,.selfcheck{display:none !important;}
+    .wrap{display:block;padding:0;max-width:none;}
+    .main{padding:0;}
+    .paper{border:none;box-shadow:none;padding:0;}
+    .q{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">Python <span>第 12 章</span><small>按教材课时 · 讲解 / 逐步例题 / 练习</small></div>
+    <div class="prog" id="prog"></div>
+    <div class="top-right">
+      <button class="pill" id="btnMenu" style="display:none">目录</button>
+      <button class="pill" id="btnWrong">错题本 <b id="wcount">0</b></button>
+      <button class="pill" id="btnExport">导出记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="foot">配套练习：<a href="https://hanberos.github.io/B/" target="_blank" rel="noopener">化学 · 物理 练习册</a>　·　本页进度只保存在这台设备上</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COURSE = {
+ "units": [
+  {
+   "name": "第 12 章 · 武装飞船",
+   "lessons": [
+    {
+     "id": "ch12-12_1",
+     "idx": 1,
+     "no": "12.1",
+     "title": "规划项目与安装 Pygame",
+     "sub": "教材 12.1",
+     "points": [
+      {
+       "h": "1. 先写玩法说明",
+       "p": [
+        "玩家控制屏幕底部飞船，用左右方向键移动、空格射击；外星舰队下移，被击中加分，撞上飞船或到达底部则结束。",
+        "<b>先写规则再写代码</b>，否则做到一半会不知道下一步做什么。"
+       ]
+      },
+      {
+       "h": "2. 安装",
+       "p": [
+        "<code>python3 -m pip install pygame</code>；运行 <code>python3 -c \"import pygame\"</code> 不报错即成功。"
+       ]
+      },
+      {
+       "h": "3. 项目文件",
+       "list": [
+        "alien_invasion.py：主程序，创建游戏对象并启动循环。",
+        "settings.py：所有数值配置集中放这里。",
+        "ship.py / bullet.py / alien.py：每类对象一个模块。",
+        "images/：位图资源，bmp/png 都可以。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "检查 Pygame 是否可用。",
+       "code": "python3 -m pip install pygame\npython3 -c \"import pygame; print(pygame.ver)\"",
+       "steps": [
+        [
+         "安装",
+         "用 python3 -m pip，避免装到别的解释器。"
+        ],
+        [
+         "验证",
+         "导入并打印版本号，例如 2.6.1。"
+        ],
+        [
+         "失败处理",
+         "报 No module named pygame 多半是 pip 和运行用的不是同一个 Python。"
+        ]
+       ],
+       "out": "2.6.1",
+       "a": "项目和库名同名（把文件命名 pygame.py）也会导入失败，文件名别抢库名。"
+      },
+      {
+       "q": "搭建项目目录。",
+       "code": "alien_invasion/\n├─ alien_invasion.py\n├─ settings.py\n├─ ship.py\n└─ images/\n   └─ ship.bmp",
+       "steps": [
+        [
+         "主程序",
+         "只负责启动。"
+        ],
+        [
+         "配置",
+         "窗口尺寸、速度、颜色集中管理。"
+        ],
+        [
+         "对象",
+         "飞船等类单独成文件，便于导入。"
+        ]
+       ],
+       "out": "目录建好后，后面每课只改其中一两个文件",
+       "a": "结构先立起来，代码才不会全堆在一个文件里。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "安装 Pygame 的命令是？",
+       "opts": [
+        "python3 -m pip install pygame",
+        "pip get pygame",
+        "import pygame install",
+        "brew install python 才行"
+       ],
+       "a": 0,
+       "ex": "统一用 python3 -m pip。"
+      },
+      {
+       "t": "single",
+       "stem": "settings.py 的作用是？",
+       "opts": [
+        "集中存放配置数值",
+        "保存玩家存档",
+        "绘制飞船",
+        "处理事件"
+       ],
+       "a": 0,
+       "ex": "尺寸、颜色、速度集中放。"
+      },
+      {
+       "t": "single",
+       "stem": "为什么先写玩法说明？",
+       "opts": [
+        "明确目标和规则，指导编码",
+        "为了让文件更大",
+        "Pygame 强制要求",
+        "替代测试"
+       ],
+       "a": 0,
+       "ex": "规划先行是项目顺利推进的关键。"
+      },
+      {
+       "t": "fill",
+       "q": "导入 Pygame 用 {} pygame。",
+       "a": [
+        "import"
+       ],
+       "ex": "import pygame。"
+      },
+      {
+       "t": "fill",
+       "q": "图片资源通常放在 {} 目录。",
+       "a": [
+        "images|image|images/"
+       ],
+       "ex": "资源与代码分开。"
+      },
+      {
+       "t": "judge",
+       "stem": "项目所有代码都必须写在 alien_invasion.py 一个文件里。",
+       "a": false,
+       "ex": "应拆成 settings、ship、bullet 等模块。"
+      },
+      {
+       "t": "judge",
+       "stem": "import pygame 报 No module named 可能是 pip 装到了另一个解释器。",
+       "a": true,
+       "ex": "用 python3 -m pip 能避免。"
+      },
+      {
+       "t": "fill",
+       "q": "主循环所在文件是 {}。",
+       "a": [
+        "alien_invasion.py"
+       ],
+       "ex": "主程序负责启动游戏。"
+      }
+     ],
+     "pages": [
+      2
+     ]
+    },
+    {
+     "id": "ch12-12_2",
+     "idx": 2,
+     "no": "12.2",
+     "title": "创建窗口与事件循环",
+     "sub": "教材 12.2",
+     "points": [
+      {
+       "h": "1. 最小可运行游戏",
+       "p": [
+        "pygame.init() 初始化，set_mode 创建窗口，while True 循环监听事件，pygame.display.flip() 刷新屏幕。"
+       ],
+       "code": "import sys\nimport pygame\n\ndef run_game():\n    pygame.init()\n    screen = pygame.display.set_mode((1200, 800))\n    pygame.display.set_caption('Alien Invasion')\n    while True:\n        for event in pygame.event.get():\n            if event.type == pygame.QUIT:\n                sys.exit()\n        pygame.display.flip()"
+      },
+      {
+       "h": "2. 事件循环",
+       "p": [
+        "<code>pygame.event.get()</code> 取出键盘、鼠标、关闭窗口等事件；<code>pygame.QUIT</code> 对应点右上角关闭。"
+       ]
+      },
+      {
+       "h": "3. 主循环不能停",
+       "p": [
+        "游戏每一帧都跑一遍：处理输入 → 更新状态 → 重绘屏幕。没有 while True，窗口一闪就关。"
+       ]
+      },
+      {
+       "h": "4. sys.exit",
+       "p": [
+        "退出循环并结束程序；不处理 QUIT 会点了关闭没反应，只能强制结束。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "把窗口做成 AlienInvasion 类。",
+       "code": "class AlienInvasion:\n    def __init__(self):\n        pygame.init()\n        self.screen = pygame.display.set_mode((1200, 800))\n        pygame.display.set_caption('Alien Invasion')\n    def run_game(self):\n        while True:\n            for event in pygame.event.get():\n                if event.type == pygame.QUIT:\n                    sys.exit()\n            pygame.display.flip()\n\nif __name__ == '__main__':\n    ai = AlienInvasion()\n    ai.run_game()",
+       "steps": [
+        [
+         "初始化",
+         "__init__ 里只做一次：初始化、建窗口。"
+        ],
+        [
+         "run_game",
+         "主循环放方法里，结构清楚。"
+        ],
+        [
+         "入口保护",
+         "if __name__ == '__main__' 防止被 import 时自动运行。"
+        ],
+        [
+         "启动",
+         "创建实例并调用 run_game。"
+        ]
+       ],
+       "out": "出现一个 1200×800 的灰色窗口，点关闭能退出",
+       "a": "用类组织游戏后，settings、ship 都能挂到 self 上，到处传参的痛苦就消失了。"
+      },
+      {
+       "q": "屏幕为什么一直是黑的，怎么设置背景色？",
+       "code": "self.bg_color = (230, 230, 230)\n# 每帧在 flip 之前：\nself.screen.fill(self.bg_color)\npygame.display.flip()",
+       "steps": [
+        [
+         "fill",
+         "用 RGB 颜色填充整屏。"
+        ],
+        [
+         "顺序",
+         "先画背景，再画对象，最后 flip。"
+        ],
+        [
+         "原因",
+         "flip 只是把这一帧显示出来，不清屏就会留下残影。"
+        ]
+       ],
+       "out": "窗口变成浅灰色",
+       "a": "每帧都要重画背景，否则移动的对象会拖尾。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "pygame.event.get() 的作用是？",
+       "opts": [
+        "取出本帧所有事件",
+        "创建窗口",
+        "绘制图像",
+        "退出程序"
+       ],
+       "a": 0,
+       "ex": "键盘鼠标关闭事件都从这里取。"
+      },
+      {
+       "t": "single",
+       "stem": "主循环 while True 的必要性是？",
+       "opts": [
+        "持续处理输入并重绘画面",
+        "防止报错",
+        "提高帧率",
+        "初始化 Pygame"
+       ],
+       "a": 0,
+       "ex": "没有循环窗口立即关闭。"
+      },
+      {
+       "t": "single",
+       "stem": "pygame.display.flip() 做什么？",
+       "opts": [
+        "把这一帧内容显示到屏幕",
+        "翻转窗口",
+        "清空事件",
+        "加载图片"
+       ],
+       "a": 0,
+       "ex": "每帧末尾刷新显示。"
+      },
+      {
+       "t": "fill",
+       "q": "点击关闭按钮对应的事件类型是 pygame.{}。",
+       "a": [
+        "QUIT"
+       ],
+       "ex": "QUIT 事件要处理并退出。"
+      },
+      {
+       "t": "fill",
+       "q": "填充背景色用 screen.{}(color)。",
+       "a": [
+        "fill"
+       ],
+       "ex": "fill 用颜色填满屏幕。"
+      },
+      {
+       "t": "judge",
+       "stem": "if __name__ == '__main__' 可以防止模块被导入时自动运行游戏。",
+       "a": true,
+       "ex": "这是主程序入口的标准保护。"
+      },
+      {
+       "t": "judge",
+       "stem": "每帧不需要重画背景，Pygame 会自动清屏。",
+       "a": false,
+       "ex": "不重画会留下移动残影。"
+      },
+      {
+       "t": "fill",
+       "q": "退出程序用 sys.{}()。",
+       "a": [
+        "exit"
+       ],
+       "ex": "sys.exit 结束进程。"
+      }
+     ],
+     "pages": [
+      50
+     ]
+    },
+    {
+     "id": "ch12-12_3",
+     "idx": 3,
+     "no": "12.3",
+     "title": "设置类与绘制飞船",
+     "sub": "教材 12.3",
+     "points": [
+      {
+       "h": "1. Settings 类",
+       "p": [
+        "把 screen_width、screen_height、bg_color 收进 Settings，主程序里 <code>self.settings = Settings()</code>。",
+        "改窗口尺寸只改一处，不用全文找数字。"
+       ]
+      },
+      {
+       "h": "2. Ship 类",
+       "p": [
+        "加载图片 <code>pygame.image.load('images/ship.bmp')</code>，取 <code>get_rect()</code> 得到矩形。",
+        "rect 是 Pygame 里定位和碰撞检测的核心：center、midbottom、x、y 都能直接读写。"
+       ]
+      },
+      {
+       "h": "3. 定位",
+       "p": [
+        "<code>self.rect.midbottom = self.screen_rect.midbottom</code> 把飞船放在屏幕底部中央。"
+       ]
+      },
+      {
+       "h": "4. blitme",
+       "p": [
+        "<code>self.screen.blit(self.image, self.rect)</code> 把图片画到 rect 指定位置。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "Ship 类的完整骨架。",
+       "code": "import pygame\n\nclass Ship:\n    def __init__(self, ai_game):\n        self.screen = ai_game.screen\n        self.screen_rect = ai_game.screen.get_rect()\n        self.image = pygame.image.load('images/ship.bmp')\n        self.rect = self.image.get_rect()\n        self.rect.midbottom = self.screen_rect.midbottom\n    def blitme(self):\n        self.screen.blit(self.image, self.rect)",
+       "steps": [
+        [
+         "传入游戏对象",
+         "ai_game 提供 screen，避免全局变量。"
+        ],
+        [
+         "加载图片",
+         "image 是图，rect 是位置与大小。"
+        ],
+        [
+         "初始位置",
+         "midbottom 对齐屏幕 midbottom。"
+        ],
+        [
+         "绘制",
+         "主循环里每帧调用 ship.blitme()。"
+        ]
+       ],
+       "out": "飞船显示在屏幕底部中央",
+       "a": "图片路径相对当前工作目录，报 No such file 时先确认从项目根目录运行。"
+      },
+      {
+       "q": "把飞船画到屏幕上需要在主循环里做什么？",
+       "code": "self.screen.fill(self.settings.bg_color)\nself.ship.blitme()\npygame.display.flip()",
+       "steps": [
+        [
+         "顺序",
+         "背景 → 飞船 → flip。"
+        ],
+        [
+         "原因",
+         "后画的会盖住先画的，所以背景必须最先。"
+        ],
+        [
+         "位置变化",
+         "之后改 self.ship.rect.x，飞船就会移动。"
+        ]
+       ],
+       "out": "浅灰背景上出现飞船",
+       "a": "只创建 Ship 不调用 blitme，飞船不会自己出现。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "get_rect() 返回的对象用于？",
+       "opts": [
+        "记录图像的位置与尺寸",
+        "播放声音",
+        "读取键盘",
+        "计算得分"
+       ],
+       "a": 0,
+       "ex": "rect 是矩形区域，用于定位与碰撞。"
+      },
+      {
+       "t": "single",
+       "stem": "rect.midbottom = screen_rect.midbottom 的效果是？",
+       "opts": [
+        "飞船位于屏幕底部中央",
+        "飞船位于左上角",
+        "飞船居中偏上",
+        "报错"
+       ],
+       "a": 0,
+       "ex": "底部中点对齐。"
+      },
+      {
+       "t": "single",
+       "stem": "把图像画到屏幕用？",
+       "opts": [
+        "screen.blit(image, rect)",
+        "screen.draw(image)",
+        "pygame.show(image)",
+        "rect.paint()"
+       ],
+       "a": 0,
+       "ex": "blit 是 Pygame 绘制图像的标准方法。"
+      },
+      {
+       "t": "fill",
+       "q": "主循环绘制顺序：fill 背景 → ship.{}() → flip。",
+       "a": [
+        "blitme"
+       ],
+       "ex": "blitme 是自定义的绘制方法。"
+      },
+      {
+       "t": "fill",
+       "q": "Settings 类集中管理窗口尺寸、颜色和{}等数值。",
+       "a": [
+        "速度|配置|设置"
+       ],
+       "ex": "集中配置便于调整。"
+      },
+      {
+       "t": "judge",
+       "stem": "后绘制的对象会盖住先绘制的对象。",
+       "a": true,
+       "ex": "所以背景要在最前画。"
+      },
+      {
+       "t": "judge",
+       "stem": "只实例化 Ship，不在主循环调用 blitme，也能看到飞船。",
+       "a": false,
+       "ex": "必须每帧绘制。"
+      },
+      {
+       "t": "fill",
+       "q": "加载图片用 pygame.image.{}()。",
+       "a": [
+        "load"
+       ],
+       "ex": "load 返回 Surface。"
+      }
+     ],
+     "pages": [
+      115
+     ]
+    },
+    {
+     "id": "ch12-12_4",
+     "idx": 4,
+     "no": "12.4",
+     "title": "重构：_check_events 与 _update_screen",
+     "sub": "教材 12.4",
+     "points": [
+      {
+       "h": "1. 为什么重构",
+       "p": [
+        "主循环越来越长时，把“处理事件”和“重绘屏幕”拆成辅助方法，主循环只保留流程。"
+       ]
+      },
+      {
+       "h": "2. 下划线开头",
+       "p": [
+        "_check_events、_update_screen 表示<b>内部方法</b>，不打算给外部调用，是约定不是强制。"
+       ]
+      },
+      {
+       "h": "3. 主循环最终样子",
+       "p": [
+        "处理事件 → ship.update() → 更新子弹 → 重绘屏幕。每一步都是一行方法调用。"
+       ]
+      },
+      {
+       "h": "4. 重构原则",
+       "p": [
+        "每次只搬一块、跑一遍；不改变行为，只改结构。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "重构后的 run_game。",
+       "code": "def run_game(self):\n    while True:\n        self._check_events()\n        self.ship.update()\n        self._update_screen()\n\ndef _check_events(self):\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            sys.exit()\n\ndef _update_screen(self):\n    self.screen.fill(self.settings.bg_color)\n    self.ship.blitme()\n    pygame.display.flip()",
+       "steps": [
+        [
+         "拆分",
+         "事件与绘制各自成方法。"
+        ],
+        [
+         "主循环",
+         "只读方法名就知道游戏在做什么。"
+        ],
+        [
+         "扩展",
+         "以后加子弹、外星人，只需在主循环加一行。"
+        ]
+       ],
+       "out": "行为不变，代码更易读",
+       "a": "重构后一定要跑一遍：能跑不代表没改坏，最好配合 11 章的测试。"
+      },
+      {
+       "q": "辅助方法为什么用单个下划线开头？",
+       "code": "def _check_events(self): ...",
+       "steps": [
+        [
+         "含义",
+         "内部使用，外部别直接调。"
+        ],
+        [
+         "不是私有",
+         "Python 不会禁止 ai._check_events()，只是约定。"
+        ],
+        [
+         "好处",
+         "公开接口和内部实现分开，读代码的人知道哪些能依赖。"
+        ]
+       ],
+       "out": "一种命名约定",
+       "a": "双下划线才会触发名称改写，单下划线只是提示。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "重构的目的是？",
+       "opts": [
+        "改善结构而不改变行为",
+        "增加新功能",
+        "减少文件数",
+        "提高帧率"
+       ],
+       "a": 0,
+       "ex": "结构更清楚，行为保持一致。"
+      },
+      {
+       "t": "single",
+       "stem": "方法名前加单下划线表示？",
+       "opts": [
+        "内部方法，不建议外部调用",
+        "绝对私有",
+        "静态方法",
+        "已弃用"
+       ],
+       "a": 0,
+       "ex": "约定俗成的内部标记。"
+      },
+      {
+       "t": "single",
+       "stem": "重构后首先应该？",
+       "opts": [
+        "运行游戏确认行为没变",
+        "继续加新功能",
+        "删除旧文件",
+        "改配置"
+       ],
+       "a": 0,
+       "ex": "每一步都验证。"
+      },
+      {
+       "t": "fill",
+       "q": "主循环中处理事件调用 self.{}()。",
+       "a": [
+        "_check_events"
+       ],
+       "ex": "下划线开头。"
+      },
+      {
+       "t": "fill",
+       "q": "重绘屏幕调用 self.{}()。",
+       "a": [
+        "_update_screen"
+       ],
+       "ex": "内部绘制方法。"
+      },
+      {
+       "t": "judge",
+       "stem": "重构时顺便加新功能是好习惯。",
+       "a": false,
+       "ex": "一次只做一件事，先重构再扩展。"
+      },
+      {
+       "t": "judge",
+       "stem": "拆分方法后主循环更易读。",
+       "a": true,
+       "ex": "流程一眼可见。"
+      },
+      {
+       "t": "fill",
+       "q": "单下划线只是约定，Python{}强制外部不能调用。",
+       "a": [
+        "不会|不"
+       ],
+       "ex": "仍可访问，只是不推荐。"
+      }
+     ],
+     "pages": [
+      180
+     ]
+    },
+    {
+     "id": "ch12-12_5",
+     "idx": 5,
+     "no": "12.5",
+     "title": "驾驶飞船：按键与连续移动",
+     "sub": "教材 12.5",
+     "points": [
+      {
+       "h": "1. 按下与松开",
+       "list": [
+        "KEYDOWN：按键按下；KEYUP：松开。",
+        "event.key == pygame.K_RIGHT 判断具体键。"
+       ]
+      },
+      {
+       "h": "2. 用标志实现连续移动",
+       "p": [
+        "按下右键设 <code>moving_right = True</code>，松开设 False；每帧根据标志调整位置。",
+        "只在 KEYDOWN 里移动会一顿一顿，标志法才能平滑。"
+       ]
+      },
+      {
+       "h": "3. 速度用浮点",
+       "p": [
+        "rect.x 只能存整数，所以额外维护 <code>self.x = float(self.rect.x)</code>，每帧 self.x += ship_speed，再写回 rect.x。"
+       ]
+      },
+      {
+       "h": "4. 边界限制",
+       "p": [
+        "右移条件加上 <code>self.rect.right &lt; self.screen_rect.right</code>，防止飞出屏幕。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "按下右键持续右移，松开停止。",
+       "code": "# _check_events\nelif event.type == pygame.KEYDOWN:\n    if event.key == pygame.K_RIGHT:\n        self.ship.moving_right = True\nelif event.type == pygame.KEYUP:\n    if event.key == pygame.K_RIGHT:\n        self.ship.moving_right = False\n\n# Ship.update\ndef update(self):\n    if self.moving_right and self.rect.right < self.screen_rect.right:\n        self.x += self.settings.ship_speed\n    self.rect.x = self.x",
+       "steps": [
+        [
+         "按下",
+         "只改标志，不直接改位置。"
+        ],
+        [
+         "每帧更新",
+         "update 根据标志累加 self.x。"
+        ],
+        [
+         "写回",
+         "rect.x 取整数部分，用于绘制。"
+        ],
+        [
+         "边界",
+         "到右边缘就停。"
+        ]
+       ],
+       "out": "按住右键飞船平滑右移，松开即停",
+       "a": "如果移动逻辑写在 KEYDOWN 里，移动速度会依赖键盘重复率，不同电脑手感不同。"
+      },
+      {
+       "q": "为什么要 self.x 这个浮点变量？",
+       "code": "self.x = float(self.rect.x)\nself.x += 1.5\nself.rect.x = self.x",
+       "steps": [
+        [
+         "rect 限制",
+         "rect.x 只保存整数，1.5 会被截断。"
+        ],
+        [
+         "浮点累计",
+         "self.x 保留小数，多次累加才有平滑速度。"
+        ],
+        [
+         "写回",
+         "每帧同步到 rect.x 供绘制使用。"
+        ]
+       ],
+       "out": "支持 1.5 像素/帧这类非整数速度",
+       "a": "少了 self.x，速度设 0.5 时飞船会永远不动。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "实现连续移动推荐？",
+       "opts": [
+        "按下/松开改标志，每帧按标志更新位置",
+        "只在 KEYDOWN 改位置",
+        "每帧重建飞船",
+        "用 while 嵌套"
+       ],
+       "a": 0,
+       "ex": "标志 + update 才能平滑。"
+      },
+      {
+       "t": "single",
+       "stem": "为什么还要 self.x 浮点变量？",
+       "opts": [
+        "rect.x 只存整数，浮点速度需要单独累计",
+        "为了好看",
+        "Pygame 要求",
+        "用于碰撞"
+       ],
+       "a": 0,
+       "ex": "否则小数速度被截断。"
+      },
+      {
+       "t": "single",
+       "stem": "防止飞船飞出右边界，条件是？",
+       "opts": [
+        "self.rect.right < self.screen_rect.right",
+        "self.rect.x > 0",
+        "self.x != 0",
+        "不需要条件"
+       ],
+       "a": 0,
+       "ex": "右边缘不能超过屏幕右边缘。"
+      },
+      {
+       "t": "fill",
+       "q": "按键松开的事件类型是 pygame.{}。",
+       "a": [
+        "KEYUP"
+       ],
+       "ex": "KEYDOWN 按下，KEYUP 松开。"
+      },
+      {
+       "t": "fill",
+       "q": "右方向键常量是 pygame.{}。",
+       "a": [
+        "K_RIGHT"
+       ],
+       "ex": "K_LEFT 是左键。"
+      },
+      {
+       "t": "judge",
+       "stem": "只在 KEYDOWN 事件里移动飞船也能得到平滑移动。",
+       "a": false,
+       "ex": "依赖系统键盘重复，会卡顿。"
+      },
+      {
+       "t": "judge",
+       "stem": "rect.x 可以直接保存 1.5 这样的浮点数。",
+       "a": false,
+       "ex": "会截断成整数，需要额外浮点变量。"
+      },
+      {
+       "t": "fill",
+       "q": "Ship 中根据移动标志更新位置的方法叫 {}。",
+       "a": [
+        "update"
+       ],
+       "ex": "主循环每帧调用 ship.update()。"
+      }
+     ],
+     "pages": [
+      241
+     ]
+    },
+    {
+     "id": "ch12-12_6",
+     "idx": 6,
+     "no": "12.6",
+     "title": "射击：Bullet 类与子弹编组",
+     "sub": "教材 12.6",
+     "points": [
+      {
+       "h": "1. Sprite 与 Group",
+       "p": [
+        "子弹继承 <code>pygame.sprite.Sprite</code>，所有子弹放进 <code>pygame.sprite.Group()</code>。",
+        "编组支持批量 update、批量 draw，以及后面的碰撞检测。"
+       ]
+      },
+      {
+       "h": "2. 创建子弹",
+       "p": [
+        "空格按下时 <code>self.bullets.add(Bullet(self))</code>；每帧 bullets.update() 让所有子弹移动。"
+       ]
+      },
+      {
+       "h": "3. 删除飞出屏幕的子弹",
+       "p": [
+        "遍历 <code>self.bullets.copy()</code>，rect.bottom <= 0 就 remove。",
+        "<b>遍历副本</b>是因为删除会改变原编组，直接遍历会漏元素。"
+       ]
+      },
+      {
+       "h": "4. 限制数量",
+       "p": [
+        "<code>if len(self.bullets) &lt; self.settings.bullets_allowed:</code> 才新建，避免满屏子弹拖慢游戏。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "空格发射一颗子弹并让它向上飞。",
+       "code": "class Bullet(Sprite):\n    def __init__(self, ai_game):\n        super().__init__()\n        self.screen = ai_game.screen\n        self.rect = pygame.Rect(0, 0, 3, 15)\n        self.rect.midtop = ai_game.ship.rect.midtop\n        self.y = float(self.rect.y)\n    def update(self):\n        self.y -= self.settings.bullet_speed\n        self.rect.y = self.y",
+       "steps": [
+        [
+         "继承 Sprite",
+         "才能放进 Group 统一管理。"
+        ],
+        [
+         "初始位置",
+         "子弹顶端对齐飞船顶端 midtop。"
+        ],
+        [
+         "向上",
+         "y 坐标越小越靠上，所以每帧减速度。"
+        ],
+        [
+         "浮点",
+         "同飞船，用 self.y 保留小数。"
+        ]
+       ],
+       "out": "按空格，子弹从飞船顶部向上移动",
+       "a": "子弹是竖直向上，所以改 y；如果写成 += 就会向下飞。"
+      },
+      {
+       "q": "清理飞出屏幕的子弹。",
+       "code": "for bullet in self.bullets.copy():\n    if bullet.rect.bottom <= 0:\n        self.bullets.remove(bullet)\nprint(len(self.bullets))",
+       "steps": [
+        [
+         "copy",
+         "遍历副本，删除原件不影响遍历。"
+        ],
+        [
+         "条件",
+         "底边小于等于 0 表示完全飞出顶部。"
+        ],
+        [
+         "验证",
+         "打印 len，观察数量会回落。"
+        ]
+       ],
+       "out": "子弹飞出屏幕后从编组删除，len 不再无限增长",
+       "a": "不删除的话，子弹对象会无限累积，内存和 CPU 都被拖垮。"
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "子弹为什么要继承 Sprite？",
+       "opts": [
+        "才能加入 Group 并参与批量更新/碰撞",
+        "为了有颜色",
+        "必须继承才能用 print",
+        "提高速度"
+       ],
+       "a": 0,
+       "ex": "Sprite 是编组管理的基类。"
+      },
+      {
+       "t": "single",
+       "stem": "子弹向上移动应如何改 y？",
+       "opts": [
+        "self.y -= bullet_speed",
+        "self.y += bullet_speed",
+        "self.x += speed",
+        "self.y 不变"
+       ],
+       "a": 0,
+       "ex": "屏幕坐标 y 向下增大。"
+      },
+      {
+       "t": "single",
+       "stem": "删除子弹时为什么遍历 self.bullets.copy()？",
+       "opts": [
+        "删除会改变编组，遍历副本避免漏项",
+        "copy 更快",
+        "原编组只读",
+        "为了排序"
+       ],
+       "a": 0,
+       "ex": "和列表边遍历边删是同一个坑。"
+      },
+      {
+       "t": "fill",
+       "q": "新建子弹加入编组用 self.bullets.{}(bullet)。",
+       "a": [
+        "add"
+       ],
+       "ex": "Group.add。"
+      },
+      {
+       "t": "fill",
+       "q": "限制同屏子弹数用 len(self.bullets) < settings.{}。",
+       "a": [
+        "bullets_allowed"
+       ],
+       "ex": "配置里设 bullets_allowed。"
+      },
+      {
+       "t": "judge",
+       "stem": "飞出屏幕的子弹不删除也没关系。",
+       "a": false,
+       "ex": "对象无限累积，会拖慢游戏。"
+      },
+      {
+       "t": "judge",
+       "stem": "Group 可以一次性对所有子弹调用 update。",
+       "a": true,
+       "ex": "bullets.update() 逐个调用成员方法。"
+      },
+      {
+       "t": "fill",
+       "q": "发射子弹的按键通常检测 event.key == pygame.{}。",
+       "a": [
+        "K_SPACE"
+       ],
+       "ex": "空格键。"
+      }
+     ],
+     "pages": [
+      284
+     ]
+    }
+   ]
+  }
+ ]
+};
+
+/* ================= 状态 ================= */
+const KEY = "tnv.pcc.ch12";
+let S = load();
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return Object.assign({v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}, o);
+  }catch(e){ return {v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toast(m){
+  const el=$("#toast"); el.textContent=m; el.classList.add("on");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),1800);
+}
+let saveT=null;
+function saveDebounced(){ clearTimeout(saveT); saveT=setTimeout(save,400); }
+
+function findLesson(id){
+  for(const u of COURSE.units) for(const l of u.lessons) if(l.id===id) return {u,l};
+  return null;
+}
+const allLessons = () => COURSE.units.flatMap(u=>u.lessons.map(l=>({u,l})));
+const itemKey = (lid,qi)=>lid+"|"+qi;
+
+function normalize(s){
+  return String(s||"").trim().toLowerCase()
+    .replace(/\s+/g,"")
+    .replace(/[，,。．、；;：:！!？?"'“”‘’（）()《》【】]/g,"")
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+}
+function fillOK(v,ans){ return normalize(v)===normalize(ans) || normalize(v)===normalize(String(ans).replace(/[-]/g,"-")); }
+
+/* ================= 侧栏 ================= */
+function renderSide(){
+  const side=$("#side");
+  side.innerHTML = COURSE.units.map(u=>{
+    const btns = u.lessons.map((l,i)=>{
+      const g=S.graded[l.id];
+      const dot = g ? ((g.right/(g.total||1))>=0.8?"g":"y") : "";
+      return `<button class="nav-btn ${S.lesson===l.id?"on":""}" data-lid="${l.id}">
+        <span class="idx">${esc(l.no||l.idx||i+1)}</span><span>${esc(l.title)}</span><span class="dot ${dot}"></span>
+      </button>`;
+    }).join("");
+    return `<div class="nav-group"><div class="side-lbl">${esc(u.name)}</div>${btns}</div>`;
+  }).join("");
+  $$(".nav-btn",side).forEach(b=>b.onclick=()=>{
+    S.lesson=b.dataset.lid; S.view="lesson"; save(); $("#side").classList.remove("open"); renderAll();
+  });
+}
+
+function renderProgress(){
+  const total = allLessons().length;
+  const done = allLessons().filter(x=>S.graded[x.l.id]).length;
+  $("#prog").textContent = `${done}/${total} 课时已练`;
+}
+
+/* ================= 题目渲染 ================= */
+function renderItem(l, it, qi){
+  const tag = it.t==="single"?"单选":it.t==="judge"?"判断":it.t==="fill"?"填空":"编程";
+  let body="";
+  if(it.t==="single"){
+    const two = it.opts.length===4 && it.opts.every(o=>String(o).length<=18);
+    body = `<div class="opts ${two?"two":""}">` + it.opts.map((o,i)=>
+      `<button class="opt" data-qi="${qi}" data-oi="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`
+    ).join("") + `</div>`;
+  }else if(it.t==="judge"){
+    body = `<div class="opts">
+      <button class="opt" data-qi="${qi}" data-oi="1"><span class="k">√</span><span>正确</span></button>
+      <button class="opt" data-qi="${qi}" data-oi="0"><span class="k">×</span><span>错误</span></button>
+    </div>`;
+  }else if(it.t==="fill"){
+    const parts = it.q.split(/(\{\})/g);
+    let bi=0;
+    body = `<span class="stem">` + parts.map(p=>{
+      if(p==="{}"){
+        const a = String(it.a[bi]||"").split("|")[0];
+        const w = Math.max(3.4, Math.min(16, a.length*1.0+1));
+        const html = `<input class="blank" data-qi="${qi}" data-bi="${bi}" data-base="${w.toFixed(1)}" style="width:${w.toFixed(1)}em" spellcheck="false" autocomplete="off">`;
+        bi++; return html;
+      }
+      return esc(p).replace(/\n/g,"<br>");
+    }).join("") + `</span>`;
+  }else{
+    body = `<div class="task">
+      <div class="ask">${esc(it.q)}</div>
+      <div style="margin-top:6px"><button class="mini" data-ref="${qi}">看参考写法</button></div>
+      <div class="ref" id="ref-${qi}"><pre>${esc(it.ref)}</pre><p style="font-size:12.5px;color:var(--ink3)">${esc(it.note||"")}</p></div>
+      <div class="selfcheck" data-qi="${qi}">
+        <button data-self="1" class="${S.selfdone[itemKey(l.id,qi)]===1?"on":""}">我写出来了</button>
+        <button data-self="0" class="${S.selfdone[itemKey(l.id,qi)]===0?"on":""}">还没写出来</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="q" data-qi="${qi}" data-lid="${l.id}">
+    <span class="no">${qi+1}</span>
+    <span class="tag">${tag}</span>${(it.t==="fill"||it.t==="code")?"":`<span class="stem">${esc(it.stem).replace(/\n/g,"<br>")}</span>`}
+    ${body}
+    ${it.ex?`<div class="expl" data-ex="${qi}"><b>解析：</b>${esc(it.ex)}</div>`:""}
+  </div>`;
+}
+
+/* ================= 课时页 ================= */
+function renderLesson(){
+  const main=$("#main");
+  let lid=S.lesson;
+  if(!lid || !findLesson(lid)) lid = allLessons()[0].l.id;
+  S.lesson=lid;
+  const {u,l}=findLesson(lid);
+  const total = l.items.filter(x=>x.t!=="code").length;
+
+  const pointsHTML = (l.points||[]).map(p=>{
+    let inner = "";
+    if(p.p) inner += p.p.map(t=>`<p class="note">${t}</p>`).join("");
+    if(p.list) inner += `<ul>` + p.list.map(t=>`<li>${t}</li>`).join("") + `</ul>`;
+    if(p.code) inner += `<pre>${esc(p.code)}</pre>`;
+    return `<h3>${esc(p.h)}</h3>${inner}`;
+  }).join("");
+
+  const exHTML = (l.examples||[]).map((e,i)=>`
+    <div class="ex">
+      <div class="ex-h">例题 ${i+1}</div>
+      <div class="ex-q">${esc(e.q)}</div>
+      ${e.code?`<div class="step-lbl">代码</div><pre>${esc(e.code)}</pre>`:""}
+      ${(e.steps&&e.steps.length)?`<div class="step-lbl">逐步讲解</div><ol class="steps">`+e.steps.map(s=>`<li><b>${esc(s[0])}</b>：${esc(s[1])}</li>`).join("")+`</ol>`:""}
+      ${e.out?`<div class="step-lbl">运行输出</div><pre class="outpre">${esc(e.out)}</pre>`:""}
+      <div class="ex-a"><b>解 / 易错：</b>${e.a}</div>
+    </div>`).join("");
+
+  main.innerHTML = `
+  <div class="paper">
+    <div class="kicker">${esc(u.name)}</div>
+    <h1>${l.no?`<span style="color:var(--ink3);font-weight:600">${esc(l.no)}</span> `:""}${esc(l.title)}</h1>
+    <p class="sub">${esc(l.sub||"")}</p>
+
+    <h2>知识点</h2>
+    ${pointsHTML}
+
+    ${exHTML?`<h2>例题</h2>${exHTML}`:""}
+
+    ${l.pages&&l.pages.length?`<h2>教材原页</h2><div class="pages">`+l.pages.map(p=>`<a class="pg" href="pages/${String(p).padStart(3,'0')}.jpg" target="_blank" rel="noopener"><img src="pages/${String(p).padStart(3,'0')}.jpg" alt="教材原页 ${p}" loading="lazy"></a>`).join("")+`<p class="pg-note">自己拍的教材原页，可点开放大核对；正文以本站整理为准。</p></div>`:""}
+
+    <h2>小练习</h2>
+    <div class="bar">
+      <button class="btn primary" id="btnGrade">批改</button>
+      <button class="btn" id="btnShow">显示答案</button>
+      <button class="btn" id="btnClear">清空本课</button>
+      <div class="spacer"></div>
+      <span class="prog" id="cnt"></span>
+      <button class="btn ghost" id="btnPrint">打印</button>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="qlist" id="qlist">${l.items.map((it,i)=>renderItem(l,it,i)).join("")}</div>
+  </div>
+  <div class="mbar">
+    <button class="btn" id="mShow">显示答案</button>
+    <button class="btn primary" id="mGrade">批改</button>
+  </div>`;
+
+  $("#cnt").textContent = `共 ${l.items.length} 题（自动批改 ${total} 题）`;
+  hydrate(l);
+  bind(l);
+}
+
+/* 还原作答、绑定交互 */
+function hydrate(l){
+  // 单选 / 判断
+  $$(".opt").forEach(btn=>{
+    const qi=+btn.dataset.qi, oi=+btn.dataset.oi;
+    const k = itemKey(l.id,qi);
+    const saved = S.ans[k];
+    if(saved!==undefined && String(saved)===String(oi)) btn.classList.add("sel");
+    btn.onclick=()=>{
+      $$(`.opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove("sel","ok","bad"));
+      btn.classList.add("sel");
+      S.ans[k]=oi; saveDebounced();
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+    };
+  });
+  // 填空
+  $$(".blank").forEach(inp=>{
+    const qi=+inp.dataset.qi, bi=+inp.dataset.bi;
+    const k = itemKey(l.id,qi)+"|"+bi;
+    if(S.ans[k]!==undefined) inp.value=S.ans[k];
+    inp.addEventListener("input", ()=>{
+      S.ans[k]=inp.value; inp.classList.remove("ok","bad");
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+      saveDebounced();
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); const all=$$(".blank"); const i=all.indexOf(inp); if(i>=0&&i<all.length-1) all[i+1].focus(); }
+    });
+  });
+  // 编程题：参考写法 & 自评
+  $$("[data-ref]").forEach(b=>b.onclick=()=>{
+    $(`#ref-${b.dataset.ref}`).classList.toggle("show");
+  });
+  $$("[data-self]").forEach(b=>b.onclick=()=>{
+    const qi=+b.closest(".selfcheck").dataset.qi;
+    const k=itemKey(l.id,qi);
+    S.selfdone[k]=+b.dataset.self;
+    save();
+    $$(`.selfcheck[data-qi="${qi}"] button`).forEach(x=>x.classList.toggle("on", x.dataset.self===b.dataset.self));
+  });
+  // 恢复上次批改结果
+  const g=S.graded[l.id];
+  if(g && g.right!==undefined){
+    paintScore(g.right,g.total,l);
+  }
+}
+
+function paintScore(right,total,l){
+  const pct = total?Math.round(right/total*100):0;
+  const box=$("#score");
+  box.className = "score show " + (pct>=85?"good":pct>=60?"mid":"bad");
+  box.innerHTML = `<span class="big">${pct} 分</span>
+    <span class="s2">自动批改：对 ${right} / ${total} 题</span>`;
+}
+
+/* ================= 批改 ================= */
+function grade(l){
+  const auto = l.items.filter(x=>x.t!=="code");
+  if(!auto.length){ toast("这一课没有可自动批改的题"); return; }
+  let filled=0, right=0, total=0, wrongList=[], rightList=[];
+
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      total++;
+      const k=itemKey(l.id,qi);
+      const val=S.ans[k];
+      const ans = it.t==="single" ? it.a : (it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("ok","bad");
+        if(+b.dataset.oi===+val) b.classList.add("sel");
+      });
+      if(val!==undefined) filled++;
+      const ok = (val!==undefined && +val===+ans);
+      if(ok) right++;
+      $$(".opt",el).forEach(b=>{
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+        else if(+b.dataset.oi===+val && !ok) b.classList.add("bad");
+      });
+      if(!ok && val!==undefined) wrongList.push(qi);
+      if(ok) rightList.push(qi);
+    }else if(it.t==="fill"){
+      let itemOK=true, any=false;
+      $$(".blank",el).forEach(inp=>{
+        total++;
+        const bi=+inp.dataset.bi;
+        const ans=String(it.a[bi]).split("|");
+        const ok = ans.some(a=>fillOK(inp.value,a));
+        inp.classList.toggle("ok",ok);
+        inp.classList.toggle("bad",!ok);
+        if(inp.value.trim()){ filled++; any=true; }
+        if(ok) right++; else itemOK=false;
+      });
+      if(!itemOK && any) wrongList.push(qi);
+      if(itemOK && any) rightList.push(qi);
+    }
+  });
+
+  S.graded[l.id]={right,total,at:Date.now()};
+  // 错题本
+  wrongList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    const prev=S.wrong[k];
+    S.wrong[k]={lid:l.id,qi,count:(prev?prev.count:0)+1,last:Date.now(),
+      my: (l.items[qi].t==="fill" ? $$(`.blank[data-qi="${qi}"]`).map(x=>x.value.trim()).filter(Boolean).join(" / ") : "")};
+  });
+  // 做对的题目自动从错题本移出
+  rightList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    if(S.wrong[k]) delete S.wrong[k];
+  });
+  save();
+  paintScore(right,total,l);
+  updateCounts();
+  renderSide();
+  if(right===total) toast("全对，这课可以过了");
+  else if(filled===0) toast("还没作答：先做题再点批改");
+  else toast(`批改完成：错了 ${total-right} 题，点解析看原因`);
+}
+
+/* ================= 显示答案 / 清空 ================= */
+function showAnswers(l){
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      const ans = it.t==="single"?it.a:(it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("bad");
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+      });
+    }else if(it.t==="fill"){
+      $$(".blank",el).forEach(inp=>{
+        inp.classList.remove("bad");
+        const bi=+inp.dataset.bi;
+        inp.placeholder=String(it.a[bi]).split("|")[0];
+      });
+    }
+    const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.add("show");
+  });
+  toast("答案和解析已展开");
+}
+
+function clearLesson(l){
+  const pre=l.id+"|";
+  Object.keys(S.ans).forEach(k=>{ if(k.startsWith(pre)) delete S.ans[k]; });
+  Object.keys(S.selfdone).forEach(k=>{ if(k.startsWith(pre)) delete S.selfdone[k]; });
+  delete S.graded[l.id];
+  save(); renderAll(); toast("本课作答已清空");
+}
+
+/* ================= 错题本 ================= */
+function updateCounts(){
+  $("#wcount").textContent = Object.keys(S.wrong).length;
+}
+
+function renderWrong(){
+  const main=$("#main");
+  const rows=Object.entries(S.wrong).sort((a,b)=>(b[1].last||0)-(a[1].last||0));
+  if(!rows.length){
+    main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">做错的题会自动进来，保存在本机</p>
+      <div class="empty">还没有错题。<br>做完一课的练习点“批改”，错的会收进来。</div></div>`;
+    return;
+  }
+  const html=rows.map(([k,w])=>{
+    const f=findLesson(w.lid); if(!f) return "";
+    const it=f.l.items[w.qi]; if(!it) return "";
+    const stem = it.t==="fill" ? it.q.replace(/\{\}/g,"＿＿") : it.stem;
+    let answer="";
+    if(it.t==="single") answer=it.opts[it.a];
+    else if(it.t==="judge") answer=it.a?"正确":"错误";
+    else if(it.t==="fill") answer=it.a.map(a=>String(a).split("|")[0]).join(" / ");
+    else answer="看参考写法";
+    const d=new Date(w.last||Date.now());
+    return `<div class="wb">
+      <div class="meta"><span>${esc(f.u.name)} · ${esc(f.l.title)}</span><span>第 ${w.qi+1} 题</span>
+        <span class="n">错过 ${w.count} 次</span><span>${d.getMonth()+1}/${d.getDate()}</span></div>
+      <div>${esc(stem)}</div>
+      ${w.my?`<p style="font-size:13px;color:var(--bad);margin:4px 0 0">你答的：${esc(w.my)}</p>`:""}
+      <p style="font-size:13px;color:var(--ok);margin:2px 0 0">正确答案：${esc(answer)}</p>
+      <div class="acts">
+        <button class="mini" data-go="${w.lid}|${w.qi}">去做这题</button>
+        <button class="mini" data-rm="${k}">已掌握</button>
+      </div>
+    </div>`;
+  }).join("");
+  main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">共 ${rows.length} 题 · 再做对会自动移出</p>
+    <div class="bar"><button class="btn primary" id="wbFirst">从第一道开始</button><button class="btn" id="wbClear">全部清空</button></div>
+    <div style="margin-top:8px">${html}</div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{
+    const [lid,qi]=b.dataset.go.split("|");
+    S.lesson=lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${qi}"]`); if(el){ el.scrollIntoView({block:"center"}); } },60);
+  });
+  $$("[data-rm]").forEach(b=>b.onclick=()=>{ delete S.wrong[b.dataset.rm]; save(); updateCounts(); renderWrong(); toast("已移出"); });
+  $("#wbClear").onclick=()=>{ if(confirm("清空全部错题？")){ S.wrong={}; save(); updateCounts(); renderWrong(); } };
+  $("#wbFirst").onclick=()=>{
+    const first=Object.values(S.wrong)[0]; if(!first) return;
+    S.lesson=first.lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${first.qi}"]`); if(el) el.scrollIntoView({block:"center"}); },60);
+  };
+}
+
+/* ================= 导出 ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download=`Python学习记录_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast("已导出学习记录");
+}
+
+/* ================= 事件 ================= */
+function bind(l){
+  $("#btnGrade").onclick=()=>grade(l);
+  $("#btnShow").onclick=()=>showAnswers(l);
+  $("#btnClear").onclick=()=>{ if(confirm("清空本课的作答和批改记录？")) clearLesson(l); };
+  $("#btnPrint").onclick=()=>window.print();
+  const mG=$("#mGrade"), mS=$("#mShow");
+  if(mG) mG.onclick=()=>{ grade(l); window.scrollTo({top:0,behavior:"smooth"}); };
+  if(mS) mS.onclick=()=>showAnswers(l);
+}
+
+function renderAll(){
+  renderSide(); updateCounts(); renderProgress();
+  if(S.view==="wrong") renderWrong(); else renderLesson();
+  $("#btnMenu").style.display = window.innerWidth<=900 ? "inline-flex":"none";
+}
+
+$("#btnWrong").onclick=()=>{ S.view="wrong"; save(); renderAll(); };
+$("#btnExport").onclick=exportData;
+$("#btnMenu").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("resize",()=>{ $("#btnMenu").style.display = window.innerWidth<=900?"inline-flex":"none"; });
+window.addEventListener("beforeunload", save);
+
+(function init(){
+  S.view="lesson";
+  if(!S.lesson || !findLesson(S.lesson)) S.lesson = allLessons()[0].l.id;
+  renderAll();
+})();
+</script>
+</body>
+</html>
